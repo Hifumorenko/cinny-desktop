@@ -9,6 +9,7 @@
   "platforms": ["windows", "macOS", "linux"],
   "permissions": [
     "allow-show-desktop-notification",
+    "allow-is-desktop-window-focused",
     "allow-set-push-to-talk-binds",
     "allow-get-quit-on-close",
     "allow-set-quit-on-close",

@@ -43,6 +43,13 @@ test('the release window can read its desktop presence', () => {
   assert.deepEqual(appPermissions['allow-get-desktop-presence'].commands.allow, ['get_desktop_presence']);
 });
 
+test('the release window can query live desktop focus', () => {
+  assert.ok(desktop.permissions.includes('allow-is-desktop-window-focused'));
+  assert.deepEqual(appPermissions['allow-is-desktop-window-focused'].commands.allow, [
+    'is_desktop_window_focused',
+  ]);
+});
+
 test('custom commands are granted only to the main window and Cinny release origin', () => {
   assert.equal(desktop.local, true);
   assert.deepEqual(desktop.windows, ['main']);

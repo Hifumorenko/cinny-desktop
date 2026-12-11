@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-is-desktop-window-focused"
+description = "Enables the is_desktop_window_focused command without any pre-configured scope."
+commands.allow = ["is_desktop_window_focused"]
+
+[[permission]]
+identifier = "deny-is-desktop-window-focused"
+description = "Denies the is_desktop_window_focused command without any pre-configured scope."
+commands.deny = ["is_desktop_window_focused"]

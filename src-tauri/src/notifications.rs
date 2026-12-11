@@ -191,6 +191,31 @@ pub async fn show_desktop_notification(
     }
 }
 
+#[cfg(target_os = "windows")]
+fn window_is_focused(window: &tauri::WebviewWindow) -> bool {
+    use winapi::um::winuser::GetForegroundWindow;
+
+    window.hwnd().map_or(false, |hwnd| {
+        // tao caches focus from the top-level window's WM_SETFOCUS/WM_KILLFOCUS,
+        // but in a WebView2 app focus lands on the child webview. Query the live
+        // foreground window instead so "visible but unfocused" is detected.
+        unsafe { GetForegroundWindow() as isize == hwnd.0 as isize }
+    })
+}
+
+#[cfg(not(target_os = "windows"))]
+fn window_is_focused(window: &tauri::WebviewWindow) -> bool {
+    window.is_focused().unwrap_or(false)
+}
+
+#[tauri::command]
+pub fn is_desktop_window_focused(app: tauri::AppHandle) -> bool {
+    use tauri::Manager;
+
+    app.get_webview_window("main")
+        .map_or(false, |window| window_is_focused(&window))
+}
+
 fn suppress_while_focused(app: &tauri::AppHandle, target: &NotificationTarget) -> bool {
     use tauri::Manager;
 
@@ -200,6 +225,6 @@ fn suppress_while_focused(app: &tauri::AppHandle, target: &NotificationTarget) -
     app.get_webview_window("main").map_or(false, |window| {
         window.is_visible().unwrap_or(false)
             && !window.is_minimized().unwrap_or(false)
-            && window.is_focused().unwrap_or(false)
+            && window_is_focused(&window)
     })
 }

@@ -161,6 +161,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             set_push_to_talk_binds,
             notifications::show_desktop_notification,
+            notifications::is_desktop_window_focused,
             close_behavior::get_quit_on_close,
             close_behavior::set_quit_on_close,
             window_presence::get_desktop_presence,
