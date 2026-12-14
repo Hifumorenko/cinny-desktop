@@ -56,6 +56,17 @@ using the Node version specified in `.node-version`.
 After a Cargo check/build, run `npm run test:desktop-acl` from the repository root
 to verify that the generated release capability grants the desktop commands.
 
+## Download folder
+
+By default, files downloaded in Cinny — room attachments, images, exported
+recovery keys — are saved to your system's Downloads folder. Choose
+**Settings > General > Desktop > Choose folder…** to save them somewhere else
+instead, or pick **Use system default** to go back. The choice persists across
+restarts; if the folder is removed later, Cinny recreates it and falls back to
+the system folder when that fails. Name collisions are numbered like the
+system browser does (`file (1).ext`). Folder resolution and fallback behaviour
+are covered by `cargo test` in `src-tauri/`.
+
 ## Local development
 
 Firstly, to setup Rust, NodeJS and build tools follow [Tauri documentation](https://v2.tauri.app/start/prerequisites/).

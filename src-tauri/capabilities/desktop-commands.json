@@ -13,6 +13,9 @@
     "allow-set-push-to-talk-binds",
     "allow-get-quit-on-close",
     "allow-set-quit-on-close",
+    "allow-get-download-dir",
+    "allow-set-download-dir",
+    "allow-choose-download-dir",
     "allow-get-desktop-presence"
   ]
 }

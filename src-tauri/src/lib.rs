@@ -7,6 +7,7 @@
 mod tray;
 mod notifications;
 mod close_behavior;
+mod download_dir;
 mod window_presence;
 
 use std::{collections::HashSet, sync::{Arc, RwLock}};
@@ -164,6 +165,9 @@ pub fn run() {
             notifications::is_desktop_window_focused,
             close_behavior::get_quit_on_close,
             close_behavior::set_quit_on_close,
+            download_dir::get_download_dir,
+            download_dir::set_download_dir,
+            download_dir::choose_download_dir,
             window_presence::get_desktop_presence,
         ])
         .plugin(tauri_plugin_dialog::init())
@@ -181,6 +185,7 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .setup(move |app| {
             app.manage(close_behavior::CloseBehavior::load(app.handle()));
+            app.manage(download_dir::DownloadDirectory::load(app.handle()));
             let handle = app.handle().clone();
             #[cfg(not(target_os = "windows"))]
             let binds = app.state::<PushToTalkBinds>().inner().clone();
@@ -244,9 +249,29 @@ pub fn run() {
             };
 
             let app_handle = app.handle().clone();
+            let download_handle = app.handle().clone();
             let window_builder = WebviewWindowBuilder::new(app, "main".to_string(), window_url)
                 .title("Cinny")
                 .disable_drag_drop_handler()
+                .on_download(move |_webview, event| {
+                    use tauri::webview::DownloadEvent;
+                    match event {
+                        DownloadEvent::Requested { destination, .. } => {
+                            let state = download_handle.state::<download_dir::DownloadDirectory>();
+                            if let Some(path) = state.destination_for(destination) {
+                                *destination = path;
+                            }
+                            true
+                        }
+                        DownloadEvent::Finished { url, success, .. } => {
+                            if !success {
+                                eprintln!("Download failed: {url}");
+                            }
+                            true
+                        }
+                        _ => true,
+                    }
+                })
                 .on_new_window(move |url, _features| {
                     let _ = app_handle.opener().open_url(url.as_str(), None::<&str>);
                     NewWindowResponse::Deny

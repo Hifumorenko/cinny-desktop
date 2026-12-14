@@ -38,6 +38,14 @@ test('the release window can read and save close behavior', () => {
   }
 });
 
+test('the release window can read and change the download directory', () => {
+  for (const command of ['get_download_dir', 'set_download_dir', 'choose_download_dir']) {
+    const permission = `allow-${command.replaceAll('_', '-')}`;
+    assert.ok(desktop.permissions.includes(permission));
+    assert.deepEqual(appPermissions[permission].commands.allow, [command]);
+  }
+});
+
 test('the release window can read its desktop presence', () => {
   assert.ok(desktop.permissions.includes('allow-get-desktop-presence'));
   assert.deepEqual(appPermissions['allow-get-desktop-presence'].commands.allow, ['get_desktop_presence']);
